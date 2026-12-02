@@ -1,20 +1,17 @@
 import i18n, { normalizeLanguage } from '@/src/i18n';
 
+import {
+  ApiError,
+  classifyFetchFailure,
+  classifyHttpFailure,
+  readCorrelationId,
+  type ParsedBody,
+} from './api-error';
+
+export { ApiError } from './api-error';
+export type { ApiErrorKind, FieldErrors } from './api-error';
+
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL?.replace(/\/+$/, '');
-
-export type FieldErrors = Record<string, string[]>;
-
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status?: number,
-    readonly cause?: unknown,
-    readonly fieldErrors: FieldErrors = {},
-  ) {
-    super(message);
-    this.name = 'ApiError';
-  }
-}
 
 export interface RequestOptions {
   signal?: AbortSignal;
@@ -42,81 +39,52 @@ function acceptLanguage(): string {
   return normalizeLanguage(i18n.resolvedLanguage ?? i18n.language);
 }
 
-function parseFieldErrors(value: unknown): FieldErrors {
-  if (!value || typeof value !== 'object') {
-    return {};
-  }
-
-  const result: FieldErrors = {};
-  for (const [field, messages] of Object.entries(value as Record<string, unknown>)) {
-    if (Array.isArray(messages)) {
-      result[field] = messages.filter((message): message is string => typeof message === 'string');
-    } else if (typeof messages === 'string') {
-      result[field] = [messages];
-    }
-  }
-
-  return result;
+interface ReadBody extends ParsedBody {
+  /** No bytes in the body (e.g. 204). */
+  empty: boolean;
+  /** Content type claimed JSON but the payload could not be parsed. */
+  invalidJson: boolean;
 }
 
-async function readJson(response: Response): Promise<unknown> {
-  const contentType = response.headers.get('content-type');
-  if (!contentType?.includes('json')) {
-    return undefined;
+async function readBody(response: Response): Promise<ReadBody> {
+  let text = '';
+  try {
+    text = await response.text();
+  } catch {
+    // Body stream failed after headers arrived: still an HTTP answer, not "offline".
+    return { isJson: false, empty: true, invalidJson: false };
+  }
+
+  if (!text.trim()) {
+    return { isJson: false, empty: true, invalidJson: false };
+  }
+
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.toLowerCase().includes('json')) {
+    return { isJson: false, empty: false, invalidJson: false };
   }
 
   try {
-    return await response.json();
+    return { isJson: true, json: JSON.parse(text), empty: false, invalidJson: false };
   } catch {
-    return undefined;
+    return { isJson: false, empty: false, invalidJson: true };
   }
 }
 
-function serverMessage(body: unknown): string | undefined {
-  if (body && typeof body === 'object' && 'message' in body) {
-    const message = (body as { message?: unknown }).message;
-    if (typeof message === 'string' && message.trim()) {
-      return message;
-    }
-  }
-
-  return undefined;
-}
-
-function toApiError(response: Response, body: unknown): ApiError {
-  if (response.status === 422) {
-    const fieldErrors = parseFieldErrors(
-      body && typeof body === 'object' ? (body as { errors?: unknown }).errors : undefined,
-    );
-    const firstFieldMessage = Object.values(fieldErrors).flat()[0];
-
-    return new ApiError(
-      firstFieldMessage ?? serverMessage(body) ?? i18n.t('errors.validation'),
-      422,
-      undefined,
-      fieldErrors,
-    );
-  }
-
-  if (response.status === 401) {
-    return new ApiError(serverMessage(body) ?? i18n.t('errors.unauthenticated'), 401);
-  }
-
-  if (response.status === 403) {
-    return new ApiError(serverMessage(body) ?? i18n.t('errors.forbidden'), 403);
-  }
-
-  if (response.status === 404) {
-    return new ApiError(serverMessage(body) ?? i18n.t('errors.resourceNotFound'), 404);
-  }
-
-  if (response.status === 429) {
-    return new ApiError(i18n.t('errors.tooManyRequests'), 429);
-  }
+function toHttpApiError(response: Response, body: ReadBody): ApiError {
+  const failure = classifyHttpFailure(response.status, body);
 
   return new ApiError(
-    serverMessage(body) ?? (response.status >= 500 ? i18n.t('errors.server') : i18n.t('errors.unexpected')),
+    failure.serverMessage ?? i18n.t(failure.messageKey),
     response.status,
+    undefined,
+    failure.fieldErrors,
+    {
+      kind: failure.kind,
+      code: failure.code,
+      blocked: failure.blocked,
+      correlationId: readCorrelationId(response.headers),
+    },
   );
 }
 
@@ -127,7 +95,13 @@ async function request<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   if (!API_BASE_URL) {
-    throw new ApiError(i18n.t('errors.unexpected'), undefined, new Error('EXPO_PUBLIC_API_BASE_URL is not configured'));
+    throw new ApiError(
+      i18n.t('errors.unexpected'),
+      undefined,
+      new Error('EXPO_PUBLIC_API_BASE_URL is not configured'),
+      {},
+      { kind: 'unknown' },
+    );
   }
 
   const headers: Record<string, string> = {
@@ -165,22 +139,38 @@ async function request<T>(
       throw error;
     }
 
-    throw new ApiError(i18n.t('errors.apiOffline'), undefined, error);
+    // Only a real transport failure (TypeError) is "offline"; see classifyFetchFailure.
+    const failure = classifyFetchFailure(error);
+    throw new ApiError(i18n.t(failure.messageKey), undefined, error, {}, { kind: failure.kind });
   }
 
-  const parsed = await readJson(response);
+  const parsed = await readBody(response);
 
   if (!response.ok) {
     if (response.status === 401 && token) {
       unauthorizedHandler?.();
     }
 
-    throw toApiError(response, parsed);
+    throw toHttpApiError(response, parsed);
   }
 
-  return parsed as T;
-}
+  if (response.status === 204 || response.status === 205 || parsed.empty) {
+    return undefined as T;
+  }
 
+  if (!parsed.isJson) {
+    // 2xx but HTML / text / malformed JSON (captive portal, proxy error page, truncated body).
+    throw new ApiError(
+      i18n.t('errors.unexpectedResponse'),
+      response.status,
+      new Error(parsed.invalidJson ? 'Response body is not valid JSON' : 'Response body is not JSON'),
+      {},
+      { kind: 'invalid_response', correlationId: readCorrelationId(response.headers) },
+    );
+  }
+
+  return parsed.json as T;
+}
 export const apiClient = {
   get<T>(path: string, signal?: AbortSignal, options: Omit<RequestOptions, 'signal'> = {}): Promise<T> {
     return request<T>(path, 'GET', undefined, { ...options, signal });
