@@ -237,7 +237,18 @@
     "selectActive": "Impossible de changer votre créature active.",
     "startersLoad": "Impossible de charger les créatures de départ.",
     "starterSelect": "Impossible de sélectionner ce starter.",
-    "avatarUpload": "Impossible de mettre à jour votre avatar."
+    "avatarUpload": "Impossible de mettre à jour votre avatar.",
+    "timeout": "Le serveur met trop de temps à répondre. Veuillez réessayer.",
+    "badRequest": "La requête n'a pas pu être traitée. Vérifiez vos informations et réessayez.",
+    "methodNotAllowed": "Cette action n'est pas disponible pour le moment.",
+    "conflict": "Cela entre en conflit avec l'état actuel. Actualisez et réessayez.",
+    "payloadTooLarge": "Les données envoyées sont trop volumineuses. Réduisez leur taille et réessayez.",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "serviceUnavailable": "Le service est temporairement indisponible. Veuillez réessayer dans un instant.",
+    "unexpectedResponse": "Le serveur a renvoyé une réponse inattendue. Veuillez réessayer.",
+    "requestBlocked": "Votre requête a été bloquée avant d'atteindre le jeu. Réessayez, changez de réseau ou utilisez un fichier plus petit.",
+    "avatarTooLargeForLimit": "Cette image dépasse la limite d'envoi du serveur. Choisissez une image plus simple ou plus petite et réessayez.",
+    "avatarCannotCompress": "Impossible de réduire cette image sans trop perdre en qualité. Veuillez choisir une autre image."
   },
   "auth": {
     "eyebrow": "Compte dresseur",

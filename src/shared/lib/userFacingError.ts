@@ -7,7 +7,13 @@ import { ApiError } from './api-client'
  */
 export function toUserFacingMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
-    console.error('[api]', error.message, { status: error.status, cause: error.cause })
+    console.error('[api]', error.message, {
+      kind: error.kind,
+      status: error.status,
+      code: error.code,
+      correlationId: error.correlationId,
+      cause: error.cause,
+    })
     const message = error.message.trim()
     // Config / transport anti-patterns that must never reach players.
     if (/EXPO_PUBLIC_|status \d{3}|timed out after/i.test(message)) {

@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022"],
+    "module": "commonjs",
+    "moduleResolution": "node10",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "rootDir": ".",
+    "outDir": "node_modules/.cache/test-build"
+  },
+  "include": [
+    "src/shared/lib/api-error.ts",
+    "src/shared/lib/api-error.test.ts",
+    "src/features/profile/lib/avatar-budget.ts",
+    "src/features/profile/lib/avatar-budget.test.ts"
+  ]
+}

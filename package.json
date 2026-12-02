@@ -9,7 +9,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test node_modules/.cache/test-build/src/shared/lib/api-error.test.js node_modules/.cache/test-build/src/features/profile/lib/avatar-budget.test.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

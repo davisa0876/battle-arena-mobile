@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next'
 
 import { useAuth } from '@/src/features/auth'
 import { ApiError } from '@/src/shared/lib/api-client'
+import { toUserFacingMessage } from '@/src/shared/lib/userFacingError'
 
 import { buildAvatarForm, prepareAvatar } from '../api/avatar-image'
 import { deleteAvatar, uploadAvatar } from '../api/profile'
+import { AvatarCompressionError } from '../lib/avatar-budget'
 
 export function useAvatarUpload() {
   const { t } = useTranslation()
@@ -16,7 +18,28 @@ export function useAvatarUpload() {
 
   const fail = useCallback(
     (cause: unknown) => {
-      setError(cause instanceof ApiError ? cause.message : t('errors.avatarUpload'))
+      if (cause instanceof AvatarCompressionError) {
+        console.error('[avatar]', cause.reason, cause.message)
+        setError(
+          t(cause.reason === 'limit_too_small' ? 'errors.avatarTooLargeForLimit' : 'errors.avatarCannotCompress'),
+        )
+        return
+      }
+
+      if (cause instanceof ApiError && cause.status === 413) {
+        // Edge / API rejected the body size: tell the player how to fix it.
+        console.error('[api]', cause.message, { kind: cause.kind, status: cause.status, correlationId: cause.correlationId })
+        setError(t('errors.avatarTooLargeForLimit'))
+        return
+      }
+
+      if (cause instanceof ApiError && cause.blocked) {
+        console.error('[api]', cause.message, { kind: cause.kind, status: cause.status, correlationId: cause.correlationId })
+        setError(t('errors.requestBlocked'))
+        return
+      }
+
+      setError(toUserFacingMessage(cause, t('errors.avatarUpload')))
     },
     [t],
   )

@@ -257,7 +257,18 @@
     "selectActive": "Não foi possível alterar sua criatura ativa.",
     "startersLoad": "Não foi possível carregar as criaturas iniciais.",
     "starterSelect": "Não foi possível selecionar este inicial.",
-    "avatarUpload": "Não foi possível atualizar seu avatar."
+    "avatarUpload": "Não foi possível atualizar seu avatar.",
+    "timeout": "O servidor demorou demais para responder. Tente novamente.",
+    "badRequest": "Não foi possível processar a solicitação. Verifique os dados e tente novamente.",
+    "methodNotAllowed": "Esta ação não está disponível no momento.",
+    "conflict": "Isso entra em conflito com o estado atual. Atualize e tente novamente.",
+    "payloadTooLarge": "Os dados enviados são grandes demais. Reduza o tamanho e tente novamente.",
+    "sessionExpired": "Sua sessão expirou. Entre novamente.",
+    "serviceUnavailable": "O serviço está temporariamente indisponível. Tente novamente em instantes.",
+    "unexpectedResponse": "Recebemos uma resposta inesperada do servidor. Tente novamente.",
+    "requestBlocked": "Sua solicitação foi bloqueada antes de chegar ao jogo. Tente novamente, troque de rede ou use um arquivo menor.",
+    "avatarTooLargeForLimit": "Esta imagem excede o limite de envio do servidor. Escolha uma imagem mais simples ou menor e tente novamente.",
+    "avatarCannotCompress": "Não foi possível reduzir esta imagem sem perder muita qualidade. Escolha outra imagem."
   },
   "auth": {
     "eyebrow": "Conta de treinador",

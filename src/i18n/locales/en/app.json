@@ -366,7 +366,17 @@
     "selectActive": "Unable to change your active creature.",
     "startersLoad": "Unable to load the starter creatures.",
     "starterSelect": "Unable to select this starter.",
-    "avatarUpload": "Unable to update your avatar."
+    "avatarUpload": "Unable to update your avatar.",
+    "badRequest": "The request could not be processed. Please check your input and try again.",
+    "methodNotAllowed": "This action is not available right now.",
+    "conflict": "This conflicts with the current state. Refresh and try again.",
+    "payloadTooLarge": "The data you sent is too large. Please reduce its size and try again.",
+    "sessionExpired": "Your session has expired. Please log in again.",
+    "serviceUnavailable": "The service is temporarily unavailable. Please try again shortly.",
+    "unexpectedResponse": "We received an unexpected response from the server. Please try again.",
+    "requestBlocked": "Your request was blocked before it reached the game. Try again, switch networks, or use a smaller file.",
+    "avatarTooLargeForLimit": "This image is too large for the server's upload limit. Choose a simpler or smaller image and try again.",
+    "avatarCannotCompress": "We could not shrink this image enough without losing too much quality. Please choose a different image."
   },
   "auth": {
     "eyebrow": "Trainer Account",

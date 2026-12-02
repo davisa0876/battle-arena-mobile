@@ -237,7 +237,18 @@
     "selectActive": "Impossibile cambiare la creatura attiva.",
     "startersLoad": "Impossibile caricare le creature iniziali.",
     "starterSelect": "Impossibile selezionare questo iniziale.",
-    "avatarUpload": "Impossibile aggiornare l'avatar."
+    "avatarUpload": "Impossibile aggiornare l'avatar.",
+    "timeout": "Il server ha impiegato troppo a rispondere. Riprova.",
+    "badRequest": "Impossibile elaborare la richiesta. Controlla i dati e riprova.",
+    "methodNotAllowed": "Questa azione non è disponibile al momento.",
+    "conflict": "Questo è in conflitto con lo stato attuale. Aggiorna e riprova.",
+    "payloadTooLarge": "I dati inviati sono troppo grandi. Riduci le dimensioni e riprova.",
+    "sessionExpired": "La sessione è scaduta. Accedi di nuovo.",
+    "serviceUnavailable": "Il servizio è temporaneamente non disponibile. Riprova tra poco.",
+    "unexpectedResponse": "Abbiamo ricevuto una risposta inattesa dal server. Riprova.",
+    "requestBlocked": "La richiesta è stata bloccata prima di raggiungere il gioco. Riprova, cambia rete o usa un file più piccolo.",
+    "avatarTooLargeForLimit": "Questa immagine supera il limite di caricamento del server. Scegli un'immagine più semplice o più piccola e riprova.",
+    "avatarCannotCompress": "Non siamo riusciti a ridurre questa immagine senza perdere troppa qualità. Scegli un'altra immagine."
   },
   "auth": {
     "eyebrow": "Account allenatore",
